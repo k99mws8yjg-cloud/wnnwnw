@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Учебный модуль по веб-разработке с прогрессом, видео и тестом.">
+  <title>Учебный модуль · Веб-разработка</title>
+  <style>
+    :root{
+      --paper:#061220; --paper2:#08192b; --surface:#0d2340; --surface2:#123055;
+      --line:#1d4573; --line2:#2c619c;
+      --trace:#00d4ff; --blue:#3b82f6; --amber:#ffb020; --magenta:#ff2d95;
+      --lime:#8bff2a; --red:#ff4d5e; --teal:#12e0b4;
+      --text:#e9f5ff; --muted:#93b6da; --dim:#5d84ad;
+      --grad:linear-gradient(115deg,var(--trace),var(--blue) 34%,var(--magenta) 68%,var(--amber));
+      --grad-ok:linear-gradient(115deg,var(--lime),var(--teal));
+      --r-lg:22px; --r-md:14px; --r-sm:9px;
+      --shadow:0 20px 64px rgba(0,0,0,.5);
+      --nav-h:74px;
+      --mono:"JetBrains Mono","Fira Code",Consolas,monospace;
+      --sans:Inter,"Segoe UI",system-ui,-apple-system,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{scroll-behavior:smooth;scroll-padding-top:calc(var(--nav-h) + 20px)}
+    body{font-family:var(--sans);background:var(--paper);color:var(--text);line-height:1.62;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+    ::selection{background:var(--magenta);color:#fff}
+    ::-webkit-scrollbar{width:12px;height:12px}
+    ::-webkit-scrollbar-track{background:var(--paper2)}
+    ::-webkit-scrollbar-thumb{background:linear-gradient(var(--line2),var(--trace));border:3px solid var(--paper2);border-radius:99px}
+    a{color:inherit}
+    button,input,select,textarea{font:inherit;color:inherit}
+    button{cursor:pointer}
+    code,pre{font-family:var(--mono)}
+    :focus-visible{outline:3px solid var(--amber);outline-offset:3px;border-radius:6px}
+
+    /* ФОН */
+    .bg{position:fixed;inset:0;z-index:-2;pointer-events:none;overflow:hidden;
+      background:
+        radial-gradient(58% 46% at 10% 4%,rgba(0,212,255,.15),transparent 62%),
+        radial-gradient(48% 42% at 92% 14%,rgba(255,45,149,.11),transparent 62%),
+        radial-gradient(52% 48% at 52% 96%,rgba(139,255,42,.08),transparent 64%),
+        linear-gradient(180deg,var(--paper),var(--paper2) 58%,var(--paper));}
+    .grid-lines{position:absolute;inset:0;opacity:.5;
+      background-image:
+        linear-gradient(rgba(44,97,156,.22) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(44,97,156,.22) 1px,transparent 1px),
+        linear-gradient(rgba(44,97,156,.10) 1px,transparent 1px),
+        linear-gradient(90deg,rgba(44,97,156,.10) 1px,transparent 1px);
+      background-size:90px 90px,90px 90px,18px 18px,18px 18px;
+      mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 100%);
+      -webkit-mask-image:radial-gradient(ellipse 80% 60% at 50% 0%,#000 30%,transparent 100%);
+    }
+
+    /* ШАПКА */
+    header{position:fixed;top:0;left:0;right:0;height:var(--nav-h);z-index:100;
+      display:flex;align-items:center;gap:16px;padding:0 24px;
+      background:rgba(6,18,32,.82);backdrop-filter:blur(18px);border-bottom:1px solid var(--line);}
+    .brand{display:flex;align-items:center;gap:10px;text-decoration:none;flex-shrink:0}
+    .brand-mark{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;
+      background:var(--grad);color:#04101c;font-weight:900;font-size:1rem;letter-spacing:-.02em;}
+    .brand-text b{display:block;font-size:.78rem;letter-spacing:.14em;text-transform:uppercase}
+    .brand-text span{display:block;font-size:.65rem;color:var(--dim);letter-spacing:.08em;text-transform:uppercase}
+    .nav-links{display:flex;align-items:center;gap:4px;margin-left:auto;flex-wrap:wrap}
+    .nav-links a{padding:6px 10px;border-radius:8px;text-decoration:none;font-size:.8rem;color:var(--muted);transition:.2s}
+    .nav-links a:hover{color:#fff;background:rgba(0,212,255,.08)}
+    .global-status{display:flex;align-items:center;gap:14px;font-size:.72rem;color:var(--muted);white-space:nowrap}
+    .global-status b{color:var(--trace);font-weight:700}
+    .progress{position:absolute;bottom:0;left:0;height:3px;width:0%;
+      background:var(--grad);box-shadow:0 0 18px rgba(0,212,255,.7);transition:width .4s ease;}
+    .burger{display:none;width:42px;height:42px;border:1px solid var(--line);border-radius:10px;background:transparent;position:relative}
+    .burger span,.burger span::before,.burger span::after{content:'';position:absolute;left:50%;transform:translateX(-50%);width:18px;height:2px;background:var(--text);border-radius:2px;transition:.2s}
+    .burger span{top:50%;margin-top:-1px}
+    .burger span::before{top:-6px}
+    .burger span::after{top:6px}
+
+    /* HERO */
+    .hero{padding:calc(var(--nav-h) + 60px) 24px 50px;position:relative;z-index:1}
+    .wrap{max-width:1180px;margin:0 auto}
+    .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:6px 14px;border-radius:99px;
+      border:1px solid var(--line2);background:rgba(13,35,64,.72);font-size:.7rem;
+      letter-spacing:.12em;text-transform:uppercase;color:var(--trace);margin-bottom:18px}
+    .hero h1{font-size:clamp(2rem,5vw,3.4rem);line-height:1.08;letter-spacing:-.03em;font-weight:800;max-width:760px}
+    .grad-text{background:var(--grad);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+    .lead{margin-top:16px;max-width:620px;color:var(--muted);font-size:1.02rem}
+
+    /* МОДУЛЬ */
+    .module-wrap{display:grid;gap:18px;padding-bottom:80px;position:relative;z-index:1}
+    .task-block{background:linear-gradient(180deg,rgba(13,35,64,.86),rgba(8,25,43,.92));
+      border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;box-shadow:var(--shadow);}
+    .task-header{display:flex;align-items:center;gap:14px;padding:18px 22px;cursor:pointer;user-select:none;transition:.2s}
+    .task-header:hover{background:rgba(0,212,255,.04)}
+    .task-num{width:44px;height:44px;flex-shrink:0;border-radius:12px;display:grid;place-items:center;
+      background:rgba(0,212,255,.08);border:1px solid var(--line2);font-family:var(--mono);font-weight:700;color:var(--trace);font-size:.9rem;}
+    .task-title{font-weight:700;font-size:1.02rem;flex:1;min-width:0}
+    .status-badges{display:flex;gap:6px}
+    .status-badge{padding:4px 10px;border-radius:99px;font-size:.65rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--line);background:rgba(0,0,0,.25);color:var(--dim)}
+    .status-badge.none{color:var(--dim)}
+    .status-badge.watched{color:var(--trace);border-color:var(--trace);background:rgba(0,212,255,.08)}
+    .status-badge.completed{color:var(--lime);border-color:var(--teal);background:rgba(139,255,42,.08)}
+    .task-arrow{color:var(--dim);transition:transform .3s;font-size:.8rem}
+    .task-block.open .task-arrow{transform:rotate(180deg)}
+    .task-content{display:none;padding:0 22px 22px;border-top:1px solid rgba(29,69,115,.5)}
+    .task-block.open .task-content{display:block}
+    .task-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:20px;padding-top:20px}
+    .lecture-box h4{display:flex;align-items:center;gap:8px;margin-bottom:12px;font-size:.85rem;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+    .badge{padding:3px 8px;border-radius:6px;font-size:.62rem;font-weight:800;letter-spacing:.08em}
+    .badge.cyan{background:rgba(0,212,255,.12);color:var(--trace);border:1px solid rgba(0,212,255,.3)}
+    .lecture-content{font-size:.92rem;color:var(--muted)}
+    .lecture-content p{margin-bottom:10px}
+    .lecture-content ul{padding-left:18px;margin-bottom:12px}
+    .lecture-content li{margin-bottom:6px}
+    .lecture-content code{background:rgba(0,212,255,.08);padding:2px 6px;border-radius:4px;font-size:.85em;color:var(--trace)}
+    .lecture-content pre{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:var(--r-sm);padding:12px;overflow-x:auto;font-size:.8rem;margin-bottom:12px}
+    .lecture-content table{width:100%;border-collapse:collapse;font-size:.8rem;margin-bottom:12px}
+    .lecture-content th,.lecture-content td{border:1px solid var(--line);padding:6px 8px;text-align:left}
+    .lecture-content th{background:rgba(0,212,255,.06);color:var(--trace);font-weight:600}
+
+    /* ВИДЕО */
+    .video-box{background:rgba(0,0,0,.4);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden;margin-bottom:16px;position:relative;aspect-ratio:16/9;display:flex;align-items:center;justify-content:center}
+    .video-box iframe{width:100%;height:100%;border:none;display:block}
+    .video-label{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.7);backdrop-filter:blur(4px);color:#fff;padding:4px 10px;border-radius:6px;font-size:.7rem;font-weight:700;letter-spacing:.05em;pointer-events:none;z-index:2}
+
+    /* ПРАКТИКА */
+    .practice-box{background:rgba(8,25,43,.8);border:1px solid var(--line);border-radius:var(--r-md);padding:16px}
+    .practice-box h4{font-size:.8rem;letter-spacing:.06em;text-transform:uppercase;color:var(--amber);margin-bottom:10px}
+    .practice-box p{font-size:.88rem;color:var(--muted);margin-bottom:14px}
+    .practice-btn{display:inline-flex;align-items:center;gap:8px;padding:8px 16px;border-radius:8px;
+      background:rgba(0,212,255,.1);border:1px solid rgba(0,212,255,.35);color:var(--trace);
+      text-decoration:none;font-size:.8rem;font-weight:600;transition:.2s}
+    .practice-btn:hover{background:rgba(0,212,255,.2)}
+
+    /* ЧЕКБОКСЫ */
+    .checkbox-wrap{display:flex;align-items:center;gap:8px;margin-top:12px;font-size:.8rem;color:var(--muted)}
+    .status-check{appearance:none;width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line2);background:rgba(0,0,0,.3);cursor:pointer;position:relative;flex-shrink:0;transition:.2s}
+    .status-check:checked{background:var(--grad-ok);border-color:var(--teal)}
+    .status-check:checked::after{content:'✓';position:absolute;inset:0;display:grid;place-items:center;font-size:.7rem;color:#04101c;font-weight:900}
+    .status-check:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+
+    /* АДАПТИВ */
+    @media(max-width:900px){
+      .nav-links{display:none}
+      .burger{display:block}
+      .global-status{display:none}
+      .task-grid{grid-template-columns:1fr}
+    }
+    @media(max-width:600px){
+      header{padding:0 14px}
+      .hero{padding:calc(var(--nav-h) + 36px) 16px 36px}
+      .task-header{padding:14px 16px;gap:10px}
+      .task-content{padding:0 16px 18px}
+      .task-num{width:36px;height:36px;font-size:.8rem}
+      .task-title{font-size:.92rem}
+      .status-badges{display:none}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ФОН -->
+<div class="bg"><div class="grid-lines"></div></div>
+
+<!-- ШАПКА -->
+<header>
+  <a class="brand" href="#hero" aria-label="В начало">
+    <span class="brand-mark">М9</span>
+    <span class="brand-text"><b>ВЕБ-РАЗРАБОТКА</b><span>Учебный модуль</span></span>
+  </a>
+  <button class="burger" id="burger" aria-expanded="false" aria-controls="navLinks" aria-label="Открыть меню"><span></span></button>
+  <nav class="nav-links" id="navLinks" aria-label="Разделы">
+    <a href="#task1">Лекция 1</a>
+    <a href="#task2">Лекция 2</a>
+    <a href="#task3">Лекция 3</a>
+    <a href="#task4">Лекция 4</a>
+    <a href="#task5">Лекция 5</a>
+    <a href="#task6">Лекция 6</a>
+    <a href="#quiz">Тест</a>
+  </nav>
+  <div class="global-status" id="globalStatus">
+    <span>👁 Просмотрено: <b id="statWatched">0</b>/6</span>
+    <span>✅ Выполнено: <b id="statCompleted">0</b>/6</span>
+  </div>
+  <div class="progress" id="progress"></div>
+</header>
+
+<main>
+<!-- HERO -->
+<section class="hero" id="hero">
+  <div class="wrap">
+    <span class="eyebrow">Модуль · Веб-разработка</span>
+    <h1>Полный курс: <span class="grad-text">от JS до интерфейсов</span></h1>
+    <p class="lead">6 лекций, которые покрывают путь от основ JavaScript до публикации сайта и создания интерактивных компонентов. В каждом задании: теория, видео и практика.</p>
+  </div>
+</section>
+
+<!-- МОДУЛЬ -->
+<section id="module">
+  <div class="wrap module-wrap">
+
+    <!-- ЗАДАНИЕ 1 -->
+    <div class="task-block open" id="task1" data-id="1">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">01</div>
+        <div class="task-title">Что такое JavaScript</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 1</span> Основы языка</h4>
+            <div class="lecture-content">
+              <p>JavaScript — это язык программирования, который оживляет веб-страницы. Если HTML — это скелет, а CSS — внешний вид, то JS — это мышцы и мозг.</p>
+              <ul>
+                <li><b>Переменные:</b> <code>let</code>, <code>const</code>, <code>var</code> (устарел).</li>
+                <li><b>Типы данных:</b> строки, числа, булевы значения, массивы, объекты.</li>
+                <li><b>Функции:</b> блоки кода, которые можно вызывать.</li>
+              </ul>
+              <p>JS выполняется в браузере (на клиенте) и на сервере (через Node.js).</p>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched1" class="status-check" data-type="watched" data-id="1">
+              <label for="watched1">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 1</span>
+              <iframe src="https://www.youtube.com/embed/W6NZfCO5SIk" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 1</h4>
+              <p>Создайте HTML-файл. Внутри тега <code>&lt;script&gt;</code> объявите переменную с вашим именем и выведите её в <code>console.log</code>. Затем создайте функцию, которая принимает два числа и возвращает их сумму.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed1" class="status-check" data-type="completed" data-id="1">
+                <label for="completed1">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЗАДАНИЕ 2 -->
+    <div class="task-block" id="task2" data-id="2">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">02</div>
+        <div class="task-title">Публикация сайта из компьютера в интернет</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 2</span> Публикация сайта</h4>
+            <div class="lecture-content">
+              <p><b>План:</b></p>
+              <ul>
+                <li>Что происходит, когда мы вводим адрес сайта</li>
+                <li>Анатомия URL</li>
+                <li>Хостинг: где живут сайты</li>
+                <li>Домены и DNS</li>
+                <li>HTTPS и коды состояния</li>
+                <li>Практика: три способа публикации</li>
+                <li>Подключение собственного домена</li>
+                <li>Обновление сайта и основы Git</li>
+                <li>Типичные проблемы и их решения</li>
+              </ul>
+              <p><b>Что происходит при вводе адреса:</b></p>
+              <ul>
+                <li>Вводим: <code>my-site.netlify.app</code></li>
+                <li>Браузер спрашивает DNS-сервер: «Какой IP-адрес у этого домена?»</li>
+                <li>DNS отвечает: «104.198.14.52»</li>
+                <li>Браузер отправляет HTTP-запрос: GET /</li>
+                <li>Сервер отвечает: 200 OK + index.html</li>
+                <li>Браузер читает HTML, скачивает style.css и script.js</li>
+                <li>Страница отрисована на экране</li>
+              </ul>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched2" class="status-check" data-type="watched" data-id="2">
+              <label for="watched2">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 2</span>
+              <iframe src="https://www.youtube.com/embed/BT4WzyT2g8k" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 2</h4>
+              <p>Зарегистрируйтесь на GitHub. Создайте репозиторий, загрузите в него ваш HTML-файл из первого задания и включите GitHub Pages в настройках репозитория.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed2" class="status-check" data-type="completed" data-id="2">
+                <label for="completed2">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЗАДАНИЕ 3 -->
+    <div class="task-block" id="task3" data-id="3">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">03</div>
+        <div class="task-title">Доступность и SEO: сайт для всех и для поиска</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 3</span> Доступность и SEO</h4>
+            <div class="lecture-content">
+              <p><b>Доступность (a11y):</b> сайт должен быть удобен для людей с ограниченными возможностями.</p>
+              <ul>
+                <li>Используйте семантические теги (<code>&lt;nav&gt;</code>, <code>&lt;main&gt;</code>, <code>&lt;button&gt;</code>).</li>
+                <li>Добавляйте <code>alt</code> к картинкам.</li>
+                <li>Следите за контрастностью текста.</li>
+              </ul>
+              <p><b>SEO (оптимизация под поиск):</b> правильные заголовки (один <code>&lt;h1&gt;</code>), мета-теги (<code>description</code>, <code>title</code>), скорость загрузки и адаптивность.</p>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched3" class="status-check" data-type="watched" data-id="3">
+              <label for="watched3">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 3</span>
+              <iframe src="https://www.youtube.com/embed/DvwS7cV9GmQ" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 3</h4>
+              <p>Возьмите ваш сайт с GitHub Pages. Добавьте в <code>&lt;head&gt;</code> теги <code>&lt;title&gt;</code>, <code>&lt;meta name="description"&gt;</code> и <code>&lt;meta name="viewport"&gt;</code>. Проверьте контрастность текста с помощью расширения Lighthouse в Chrome.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed3" class="status-check" data-type="completed" data-id="3">
+                <label for="completed3">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЗАДАНИЕ 4 -->
+    <div class="task-block" id="task4" data-id="4">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">04</div>
+        <div class="task-title">Публикация через Git</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 4</span> Git и GitHub</h4>
+            <div class="lecture-content">
+              <p>Git — это система контроля версий. Она позволяет сохранять историю изменений и работать в команде.</p>
+              <ul>
+                <li><code>git init</code> — создать репозиторий.</li>
+                <li><code>git add .</code> — добавить файлы в индекс.</li>
+                <li><code>git commit -m "текст"</code> — зафиксировать изменения.</li>
+                <li><code>git push</code> — отправить на GitHub.</li>
+              </ul>
+              <p>GitHub Pages автоматически обновляет сайт при каждом <code>push</code> в ветку <code>main</code>.</p>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched4" class="status-check" data-type="watched" data-id="4">
+              <label for="watched4">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 4</span>
+              <iframe src="https://www.youtube.com/embed/SWYqp7iY_Tc" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 4</h4>
+              <p>Установите Git. Клонируйте ваш репозиторий с GitHub на компьютер (<code>git clone</code>). Создайте новый файл <code>about.html</code>, сделайте коммит и запушьте изменения. Убедитесь, что сайт обновился.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed4" class="status-check" data-type="completed" data-id="4">
+                <label for="completed4">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЗАДАНИЕ 5 -->
+    <div class="task-block" id="task5" data-id="5">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">05</div>
+        <div class="task-title">Данные сервера: fetch, API, JSON</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 5</span> fetch, API, JSON</h4>
+            <div class="lecture-content">
+              <p><b>Обмен данными:</b> Клиент → Запрос (request) → Сервер → Ответ (response) → Клиент.</p>
+              <p><b>Из чего состоит запрос:</b></p>
+              <table>
+                <tr><th>Часть</th><th>Пример</th><th>Назначение</th></tr>
+                <tr><td>Метод</td><td>GET</td><td>Что делаем</td></tr>
+                <tr><td>URL</td><td>https://api.github.com/users/file</td><td>Куда обращаемся</td></tr>
+                <tr><td>Заголовки</td><td>Accept: application/json</td><td>Служебная информация</td></tr>
+                <tr><td>Тело</td><td>{"name": "Артур"}</td><td>Данные</td></tr>
+              </table>
+              <p><b>Из чего состоит ответ:</b></p>
+              <table>
+                <tr><th>Часть</th><th>Пример</th><th>Назначение</th></tr>
+                <tr><td>Код состояния</td><td>200, 404, 500</td><td>Чем закончилось</td></tr>
+                <tr><td>Заголовки</td><td>Content-Type: application/json</td><td>Что в ответе</td></tr>
+                <tr><td>Тело</td><td>{"login": "file", ...}</td><td>Сами данные</td></tr>
+              </table>
+              <p><b>Методы HTTP:</b></p>
+              <ul>
+                <li><b>GET</b> — получить данные.</li>
+                <li><b>POST</b> — создать.</li>
+                <li><b>PUT/PATCH</b> — обновить.</li>
+                <li><b>DELETE</b> — удалить.</li>
+              </ul>
+              <p><b>Формат JSON:</b> ключи и строки в двойных кавычках, без комментариев. Преобразование: <code>JSON.parse()</code> и <code>JSON.stringify()</code>.</p>
+              <p><b>API</b> — «дверь» к чужому сервису. <b>fetch()</b> возвращает промис (pending, fulfilled, rejected).</p>
+              <pre><code>async function loadUser() {
+  const response = await fetch('https://api.github.com/users/file');
+  const data = await response.json();
+  console.log(data);
+}
+loadUser();</code></pre>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched5" class="status-check" data-type="watched" data-id="5">
+              <label for="watched5">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 5</span>
+              <iframe src="https://www.youtube.com/embed/Oive66jrwBs" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 5</h4>
+              <p>Используйте публичное API (например, <code>https://jsonplaceholder.typicode.com/posts</code>). Напишите скрипт, который делает fetch-запрос, получает JSON и выводит заголовки первых 5 постов в <code>&lt;ul&gt;</code> на странице.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed5" class="status-check" data-type="completed" data-id="5">
+                <label for="completed5">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ЗАДАНИЕ 6 -->
+    <div class="task-block" id="task6" data-id="6">
+      <div class="task-header" role="button" tabindex="0">
+        <div class="task-num">06</div>
+        <div class="task-title">Обработка ошибок</div>
+        <div class="status-badges"><span class="status-badge none">Не начато</span></div>
+        <div class="task-arrow">▼</div>
+      </div>
+      <div class="task-content">
+        <div class="task-grid">
+          <div class="lecture-box">
+            <h4><span class="badge cyan">ЛК 6</span> Обработка ошибок</h4>
+            <div class="lecture-content">
+              <p><b>Ловушка 1. FETCH НЕ СЧИТАЕТ 404 ОШИБКОЙ.</b> Fetch отклоняет промис только при сетевом сбое. Если сервер вернул 404 или 500 — для fetch это «хорошо» (ответ получили).</p>
+              <pre><code>const response = await fetch('https://api.github.com/users/такого-нет');
+response.status; // 404
+response.ok; // наш индикатор</code></pre>
+              <p><b>Ловушка 2: два вида ошибок</b></p>
+              <p>Синхронные ошибки ловятся через <code>try/catch</code>, асинхронные — через <code>.catch()</code> у промиса или <code>try/catch</code> вокруг <code>await</code>.</p>
+              <p>Всегда проверяйте <code>response.ok</code> и используйте <code>throw new Error()</code> для генерации собственных ошибок.</p>
+            </div>
+            <div class="checkbox-wrap">
+              <input type="checkbox" id="watched6" class="status-check" data-type="watched" data-id="6">
+              <label for="watched6">Просмотрено</label>
+            </div>
+          </div>
+          <div>
+            <div class="video-box">
+              <span class="video-label">ВИДЕО · Лекция 6</span>
+              <iframe src="https://rutube.ru/play/embed/eb2944d912f5ec137ef85bf61875aec0/" allow="clipboard-write; autoplay" allowfullscreen=""></iframe>
+            </div>
+            <div class="practice-box">
+              <h4>Практика 6</h4>
+              <p>Напишите функцию, которая делает fetch-запрос к несуществующему URL. Добавьте проверку <code>response.ok</code> и выбросьте ошибку с помощью <code>throw new Error()</code>. Оберните вызов в <code>try/catch</code> и выведите сообщение об ошибке в консоль.</p>
+              <a href="#" class="practice-btn">Открыть ТЗ <span aria-hidden="true">→</span></a>
+              <div class="checkbox-wrap" style="margin-top:15px">
+                <input type="checkbox" id="completed6" class="status-check" data-type="completed" data-id="6">
+                <label for="completed6">Выполнено</label>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+</main>
+
+<script>
+(function(){
+  const TOTAL = 6;
+
+  // ---- Раскрытие/закрытие заданий ----
+  document.querySelectorAll('.task-header').forEach(header => {
+    header.addEventListener('click', () => {
+      const block = header.closest('.task-block');
+      block.classList.toggle('open');
+    });
+  });
+
+  // ---- Отслеживание статусов ----
+  const watched = new Set();
+  const completed = new Set();
+
+  function updateUI() {
+    // Обновляем бейджи в заголовках
+    document.querySelectorAll('.task-block').forEach(block => {
+      const id = block.dataset.id;
+      const badges = block.querySelector('.status-badges');
+      const isWatched = watched.has(id);
+      const isCompleted = completed.has(id);
+
+      let html = '';
+      if (isCompleted) {
+        html = '<span class="status-badge completed">✅ Выполнено</span>';
+      } else if (isWatched) {
+        html = '<span class="status-badge watched">👁 Просмотрено</span>';
+      } else {
+        html = '<span class="status-badge none">Не начато</span>';
+      }
+      badges.innerHTML = html;
+    });
+
+    // Обновляем глобальную статистику
+    document.getElementById('statWatched').textContent = watched.size;
+    document.getElementById('statCompleted').textContent = completed.size;
+
+    // Обновляем прогресс-бар (по выполненным)
+    const percent = (completed.size / TOTAL) * 100;
+    document.getElementById('progress').style.width = percent + '%';
+  }
+
+  // ---- Чекбоксы "Просмотрено" ----
+  document.querySelectorAll('.status-check[data-type="watched"]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      const id = this.dataset.id;
+      if (this.checked) watched.add(id); else watched.delete(id);
+      updateUI();
+    });
+  });
+
+  // ---- Чекбоксы "Выполнено" ----
+  document.querySelectorAll('.status-check[data-type="completed"]').forEach(cb => {
+    cb.addEventListener('change', function() {
+      const id = this.dataset.id;
+      if (this.checked) completed.add(id); else completed.delete(id);
+      updateUI();
+    });
+  });
+
+  // ---- Мобильное меню ----
+  const burger = document.getElementById('burger');
+  const nav = document.getElementById('navLinks');
+  if (burger && nav) {
+    burger.addEventListener('click', () => {
+      const expanded = burger.getAttribute('aria-expanded') === 'true';
+      burger.setAttribute('aria-expanded', !expanded);
+      nav.style.display = expanded ? '' : 'flex';
+      nav.style.position = 'absolute';
+      nav.style.top = 'var(--nav-h)';
+      nav.style.left = '0';
+      nav.style.right = '0';
+      nav.style.background = 'rgba(6,18,32,.96)';
+      nav.style.padding = '16px 24px';
+      nav.style.borderBottom = '1px solid var(--line)';
+      nav.style.flexDirection = 'column';
+      nav.style.gap = '8px';
+    });
+  }
+
+  // Инициализация
+  updateUI();
+})();
+</script>
+
+</body>
+</html>
